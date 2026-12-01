@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Maison de Dannie — Catalogue des équipements de cuisine</title>
+  <style>
+    :root {
+      --bg-cream: #FAF4EB;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F3E8D8;
+      --terracotta: #9D4425;
+      --terracotta-dark: #7B3219;
+      --gold: #C49A5B;
+      --text-main: #3E2318;
+      --text-muted: #6F564B;
+      --border: #E6D7C3;
+      --shadow: 0 2px 8px rgba(62, 35, 24, 0.06);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 96px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* En-tête & Logo */
+    header {
+      text-align: center;
+      padding: 12px 0 24px;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .brand-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.14em;
+      color: var(--terracotta);
+      font-weight: 600;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--terracotta);
+      margin-top: 2px;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      color: var(--text-main);
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    /* Barre de filtres rapides */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 14px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex: 0 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    /* Sections */
+    .category-section {
+      margin-bottom: 28px;
+    }
+
+    .category-section.hidden {
+      display: none;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 1.5px solid var(--gold);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .category-num {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    .category-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Grille d'équipements */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 580px) {
+      .items-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .item-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+      position: relative;
+    }
+
+    .item-card.selected {
+      border-color: var(--terracotta);
+      background-color: #FFFDF9;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .item-icon {
+      width: 34px;
+      height: 34px;
+      color: var(--terracotta);
+      flex-shrink: 0;
+    }
+
+    .item-ref {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--terracotta);
+      background: var(--bg-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .item-name {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      min-height: 2.6em;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Sélecteur de quantité */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-cream);
+      border-radius: 8px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: var(--bg-card);
+      color: var(--terracotta);
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:active {
+      background: var(--bg-soft);
+    }
+
+    .qty-value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .qty-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Encadré demande & contacts */
+    .contact-box {
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-top: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .contact-box h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.2rem;
+      color: var(--terracotta);
+      margin-bottom: 8px;
+    }
+
+    .contact-instructions {
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .contact-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .contact-person {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .contact-name {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .contact-phone {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--terracotta);
+      text-decoration: none;
+      margin-bottom: 8px;
+    }
+
+    .contact-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--terracotta);
+      color: var(--terracotta);
+      background: #FFFFFF;
+    }
+
+    .btn-link.wa {
+      background: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .email-row {
+      display: block;
+      text-align: center;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .notice {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    /* Barre flottante de demande rapide */
+    .request-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #FFFFFF;
+      border-top: 2px solid var(--terracotta);
+      box-shadow: 0 -4px 16px rgba(62, 35, 24, 0.14);
+      padding: 12px 16px;
+      z-index: 50;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+
+    .request-bar.visible {
+      transform: translateY(0);
+    }
+
+    .request-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .request-summary {
+      font-size: 0.88rem;
+    }
+
+    .request-summary strong {
+      color: var(--terracotta);
+      display: block;
+    }
+
+    .btn-primary {
+      background: var(--terracotta);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Modale d'envoi */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 18, 12, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--terracotta);
+      font-size: 1.15rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      background: var(--bg-cream);
+    }
+
+    .preview-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      white-space: pre-line;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+
+    .send-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .send-wa {
+      background: var(--terracotta);
+      color: #FFFFFF;
+    }
+
+    .send-sms {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .send-mail {
+      grid-column: 1 / -1;
+      background: #FFFFFF;
+      color: var(--terracotta);
+      border: 1.5px solid var(--terracotta);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo-wrap">
+        <!-- Reproduction vectorielle du logo La Maison de Dannie -->
+        <svg width="210" height="44" viewBox="0 0 210 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M68 32L105 5L142 32" stroke="#9D4425" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M95 36V23C95 17.5 99.5 13 105 13C110.5 13 115 17.5 115 23V36H95Z" stroke="#9D4425" stroke-width="1.8"/>
+          <line x1="105" y1="13" x2="105" y2="36" stroke="#9D4425" stroke-width="1.5"/>
+          <line x1="95" y1="24.5" x2="115" y2="24.5" stroke="#9D4425" stroke-width="1.5"/>
+          <line x1="10" y1="36" x2="84" y2="36" stroke="#C49A5B" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="126" y1="36" x2="200" y2="36" stroke="#C49A5B" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-title">LA MAISON</div>
+        <div class="brand-sub">de Dannie</div>
+      </div>
+      <h1>Catalogue des équipements de cuisine</h1>
+      <p class="subtitle">À votre disposition, sur simple demande.</p>
+    </header>
+
+    <!-- Filtres par catégorie -->
+    <nav class="filters" aria-label="Catégories">
+      <button class="filter-btn active" data-filter="all">Tout (23)</button>
+      <button class="filter-btn" data-filter="01">01 Cuisson</button>
+      <button class="filter-btn" data-filter="02">02 Vaisselle</button>
+      <button class="filter-btn" data-filter="03">03 Ustensiles</button>
+      <button class="filter-btn" data-filter="04">04 Pâtisserie</button>
+    </nav>
+
+    <main id="catalogue"></main>
+
+    <!-- Encadré contact fidèle au catalogue -->
+    <section class="contact-box" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Comment faire votre demande ?</h2>
+      <p class="contact-instructions">
+        Indiquez votre <strong>appartement</strong>, la <strong>référence</strong> et la <strong>quantité</strong> souhaitée.<br>
+        Par SMS, WhatsApp ou e-mail :
+      </p>
+
+      <div class="contact-grid">
+        <div class="contact-person">
+          <div class="contact-name">Dannie</div>
+          <a class="contact-phone" href="tel:+33766866973">07 66 86 69 73</a>
+          <div class="contact-actions">
+            <a class="btn-link wa" href="https://wa.me/33766866973" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn-link" href="sms:+33766866973">SMS</a>
+          </div>
+        </div>
+
+        <div class="contact-person">
+          <div class="contact-name">Emmanuel</div>
+          <a class="contact-phone" href="tel:+33786617527">07 86 61 75 27</a>
+          <div class="contact-actions">
+            <a class="btn-link wa" href="https://wa.me/33786617527" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn-link" href="sms:+33786617527">SMS</a>
+          </div>
+        </div>
+      </div>
+
+      <a class="email-row" href="mailto:lamaisondedannie@gmail.com?subject=Demande%20de%20pr%C3%AAt%20mat%C3%A9riel%20de%20cuisine">
+        ✉ lamaisondedannie@gmail.com
+      </a>
+
+      <p class="notice">
+        Sous réserve de disponibilité. Merci de restituer le matériel propre et en bon état.
+      </p>
+    </section>
+
+    <footer>
+      LA MAISON de Dannie — Illustrations indicatives
+    </footer>
+  </div>
+
+  <!-- Barre flottante de sélection -->
+  <div class="request-bar" id="requestBar">
+    <div class="request-inner">
+      <div class="request-summary">
+        <strong id="selectedCount">0 équipement sélectionné</strong>
+        <span>Préparer le message automatiquement</span>
+      </div>
+      <button class="btn-primary" id="openModalBtn">Faire ma demande</button>
+    </div>
+  </div>
+
+  <!-- Modale de génération du message -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Envoyer ma demande</h3>
+        <button class="close-btn" id="closeModalBtn" aria-label="Fermer">&times;</button>
+      </div>
+      <label class="field-label" for="aptInput">Votre appartement (nom ou numéro) :</label>
+      <input class="field-input" id="aptInput" type="text" placeholder="Ex : Appartement 2 / Studio RDC">
+
+      <div class="field-label">Message prêt à envoyer :</div>
+      <div class="preview-box" id="messagePreview"></div>
+
+      <div class="send-grid">
+        <a class="send-btn send-wa" id="sendWaDannie" target="_blank" rel="noopener">WhatsApp Dannie</a>
+        <a class="send-btn send-wa" id="sendWaEmmanuel" target="_blank" rel="noopener">WhatsApp Emmanuel</a>
+        <a class="send-btn send-sms" id="sendSmsDannie">SMS Dannie</a>
+        <a class="send-btn send-sms" id="sendSmsEmmanuel">SMS Emmanuel</a>
+        <a class="send-btn send-mail" id="sendEmail">Envoyer par e-mail</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: "01",
+        title: "Cuisson & électroménager",
+        items: [
+          { ref: "C01", name: "Marmite 5 L", icon: "pot" },
+          { ref: "C02", name: "Thermomix", icon: "thermomix" },
+          { ref: "C03", name: "Air Fryer", icon: "airfryer" },
+          { ref: "C04", name: "Presse-agrumes", icon: "citrus" },
+          { ref: "C05", name: "Mixeur", icon: "mixer" },
+          { ref: "C06", name: "Balance de cuisine", icon: "scale" },
+          { ref: "C07", name: "Cocotte-minute", icon: "pressure" },
+          { ref: "C08", name: "Casseroles supplémentaires", icon: "saucepan" }
+        ]
+      },
+      {
+        id: "02",
+        title: "Vaisselle & couverts",
+        items: [
+          { ref: "V01", name: "Assiettes", icon: "plate" },
+          { ref: "V02", name: "Verres", icon: "glass" },
+          { ref: "V03", name: "Bols", icon: "bowl" },
+          { ref: "V04", name: "Couverts", icon: "cutlery" },
+          { ref: "V05", name: "Verres à vin", icon: "wine" },
+          { ref: "V06", name: "Flûtes à champagne", icon: "flute" }
+        ]
+      },
+      {
+        id: "03",
+        title: "Préparation & ustensiles de cuisine",
+        items: [
+          { ref: "U01", name: "Spatules", icon: "spatula" },
+          { ref: "U02", name: "Louches", icon: "ladle" },
+          { ref: "U03", name: "Pince de cuisine", icon: "tongs" },
+          { ref: "U04", name: "Boîtes de conservation", icon: "box" },
+          { ref: "U05", name: "Essoreuse à salade", icon: "spinner" },
+          { ref: "U06", name: "Râpe", icon: "grater" }
+        ]
+      },
+      {
+        id: "04",
+        title: "Pâtisserie",
+        items: [
+          { ref: "P01", name: "Rouleau à pâtisserie", icon: "roller" },
+          { ref: "P02", name: "Moule à gâteau", icon: "cake" },
+          { ref: "P03", name: "Moule à tarte", icon: "tart" }
+        ]
+      }
+    ];
+
+    const ICONS = {
+      pot: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7zm-2 1h2m14 0h2M4 8h16M10 6h4"/>',
+      thermomix: '<path d="M7 20h10l-1-6H8l-1 6zm1-6l-1-7h10l-1 7M9 5h6m-4 12h2"/>',
+      airfryer: '<rect x="6" y="4" width="12" height="16" rx="3"/><path d="M6 12h12m-8 4h4M10 8h4"/>',
+      citrus: '<path d="M8 10a4 4 0 0 1 8 0H8zm-2 0h12l-1 8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2l-1-8zm12 2h2v3h-2"/>',
+      mixer: '<path d="M9 4h6l-1 7h-4L9 4zm1 7v5m4-5v5m-6 0h8l-1 4H9l-1-4z"/>',
+      scale: '<rect x="5" y="11" width="14" height="9" rx="2"/><circle cx="12" cy="15.5" r="2"/><path d="M6 7h12m-6 0v4"/>',
+      pressure: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7zm-3 1h3m14 0h3M5 8h14M12 5v3"/>',
+      saucepan: '<path d="M4 11h11v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5zm11 1h6"/>',
+      plate: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/>',
+      glass: '<path d="M7 4h10l-1.5 16h-7L7 4zm1 5h8"/>',
+      bowl: '<path d="M4 10h16a8 8 0 0 1-16 0zm5 8h6"/>',
+      cutlery: '<path d="M7 4v6a2 2 0 0 0 4 0V4M9 4v16m7-16v16m0-16c2 0 3 2 3 5s-1 4-3 4"/>',
+      wine: '<path d="M8 4h8l-.5 5a3.5 3.5 0 0 1-7 0L8 4zm4 8.5V19m-3 0h6"/>',
+      flute: '<path d="M9.5 4h5l-.5 8a2 2 0 0 1-4 0l-.5-8zm2.5 10v5m-2.5 0h5"/>',
+      spatula: '<path d="M9 4h6l1 6H8l1-6zm3 6v10"/>',
+      ladle: '<path d="M14 4v11a3 3 0 0 1-6 0h6"/>',
+      tongs: '<path d="M12 4L7 19m5-15l5 15M8 15l2 1m6-1l-2 1"/>',
+      box: '<rect x="5" y="9" width="14" height="10" rx="2"/><path d="M4 7h16v2H4z"/>',
+      spinner: '<path d="M5 10h14l-1.5 9h-11L5 10zm-1-2h16m-9-3h2v3h-2z"/>',
+      grater: '<path d="M8 6h8l1 13H7L8 6zm2-2h4v2h-4V4zm0 6h1m2 0h1m-4 3h1m2 0h1m-4 3h1m2 0h1"/>',
+      roller: '<rect x="6" y="9" width="12" height="6" rx="2"/><path d="M3 12h3m12 0h3"/>',
+      cake: '<path d="M6 11h12v8H6v-8zm2-4v2m4-2v2m4-2v2M6 15h12"/>',
+      tart: '<path d="M4 11h16l-2 7H6l-2-7zm2-2h12"/>'
+    };
+
+    const quantities = {};
+    const catalogueEl = document.getElementById("catalogue");
+
+    function renderCatalogue() {
+      catalogueEl.innerHTML = CATEGORIES.map(cat => `
+        <section class="category-section" data-cat="${cat.id}">
+          <div class="category-header">
+            <span class="category-num">${cat.id}</span>
+            <h2 class="category-title">${cat.title}</h2>
+          </div>
+          <div class="items-grid">
+            ${cat.items.map(item => `
+              <article class="item-card" id="card-${item.ref}">
+                <div>
+                  <div class="item-top">
+                    <svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      ${ICONS[item.icon] || ""}
+                    </svg>
+                    <span class="item-ref">${item.ref}</span>
+                  </div>
+                  <div class="item-name">${item.name}</div>
+                </div>
+                <div class="qty-control">
+                  <button class="qty-btn" type="button" onclick="updateQty('${item.ref}', -1)" aria-label="Retirer ${item.name}">−</button>
+                  <span class="qty-label" id="lbl-${item.ref}">Quantité</span>
+                  <span class="qty-value" id="qty-${item.ref}">0</span>
+                  <button class="qty-btn" type="button" onclick="updateQty('${item.ref}', 1)" aria-label="Ajouter ${item.name}">+</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function updateQty(ref, delta) {
+      const next = Math.max(0, (quantities[ref] || 0) + delta);
+      if (next === 0) {
+        delete quantities[ref];
+      } else {
+        quantities[ref] = next;
+      }
+
+      const qtyEl = document.getElementById(`qty-${ref}`);
+      const cardEl = document.getElementById(`card-${ref}`);
+      qtyEl.textContent = next;
+      cardEl.classList.toggle("selected", next > 0);
+      updateRequestBar();
+    }
+
+    function updateRequestBar() {
+      const totalItems = Object.values(quantities).reduce((a, b) => a + b, 0);
+      const bar = document.getElementById("requestBar");
+      const countEl = document.getElementById("selectedCount");
+
+      if (totalItems > 0) {
+        countEl.textContent = totalItems === 1
+          ? "1 équipement sélectionné"
+          : `${totalItems} équipements sélectionnés`;
+        bar.classList.add("visible");
+      } else {
+        bar.classList.remove("visible");
+      }
+    }
+
+    // Filtres par catégorie
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.filter;
+        document.querySelectorAll(".category-section").forEach(sec => {
+          sec.classList.toggle("hidden", filter !== "all" && sec.dataset.cat !== filter);
+        });
+      });
+    });
+
+    // Modale d'envoi
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const aptInput = document.getElementById("aptInput");
+    const messagePreview = document.getElementById("messagePreview");
+
+    function buildMessage() {
+      const apt = aptInput.value.trim() || "[Votre appartement]";
+      const allItems = CATEGORIES.flatMap(c => c.items);
+      const lines = Object.entries(quantities).map(([ref, qty]) => {
+        const item = allItems.find(i => i.ref === ref);
+        return `- ${ref} (${item ? item.name : ""}) : x${qty}`;
+      });
+
+      return `Bonjour,\nAppartement : ${apt}\nJe souhaiterais emprunter le matériel suivant :\n${lines.join("\n")}\nMerci !`;
+    }
+
+    function refreshLinks() {
+      const msg = buildMessage();
+      messagePreview.textContent = msg;
+      const encoded = encodeURIComponent(msg);
+      const subject = encodeURIComponent("Demande de prêt matériel — La Maison de Dannie");
+
+      document.getElementById("sendWaDannie").href = `https://wa.me/33766866973?text=${encoded}`;
+      document.getElementById("sendWaEmmanuel").href = `https://wa.me/33786617527?text=${encoded}`;
+      document.getElementById("sendSmsDannie").href = `sms:+33766866973?body=${encoded}`;
+      document.getElementById("sendSmsEmmanuel").href = `sms:+33786617527?body=${encoded}`;
+      document.getElementById("sendEmail").href = `mailto:lamaisondedannie@gmail.com?subject=${subject}&body=${encoded}`;
+    }
+
+    document.getElementById("openModalBtn").addEventListener("click", () => {
+      refreshLinks();
+      modalBackdrop.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+    });
+
+    aptInput.addEventListener("input", refreshLinks);
+
+    renderCatalogue();
+  </script>
+</body>
+</html>
